@@ -23,6 +23,12 @@ Le build ecrit `dist/index.html`, servi sur https://games.hylst.fr/briqueterie/.
 - Trois environnements, capture haute resolution, export et import de projet.
 - Sauvegarde locale automatique, sons Web Audio, raccourcis clavier.
 
+## Crédits
+
+Créé par Geoffroy Streit (Hylst), avec l'aide d'une IA. Graphismes générés
+par IA. Prototype 100 % vibe codé, issu de l'archive
+`brickstudio-3d-construction-tool-max.zip`.
+
 ## Licence
 
 AGPL-3.0-or-later. Voir `LICENSE`.

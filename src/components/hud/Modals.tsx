@@ -221,6 +221,15 @@ export function HelpModal() {
             </div>
           ))}
         </div>
+        <div className="mt-6 border-t border-white/10 pt-4 text-[11.5px] leading-relaxed fg-muted">
+          <p>
+            <strong className="text-amber-300">Création :</strong> Geoffroy Streit (Hylst), avec l'aide d'une IA.
+            Graphismes générés par IA.
+          </p>
+          <p className="mt-1">
+            Prototype 100 % vibe codé, issu de l'archive <span className="font-mono">brickstudio-3d-construction-tool-max.zip</span>.
+          </p>
+        </div>
       </div>
     </Overlay>
   );
