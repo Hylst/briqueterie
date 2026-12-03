@@ -21,7 +21,31 @@ function ensure(): boolean {
   if (failed) return false;
   try {
     const canvas = document.createElement('canvas');
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    // Contexte volontairement modeste : les miniatures font 120 px. Un second
+    // contexte antialiasé avec preserveDrawingBuffer peut être refusé par
+    // Chrome/ANGLE sur les GPU justes, alors que la scène principale fonctionne.
+    const attributes: WebGLContextAttributes = {
+      alpha: true,
+      antialias: false,
+      depth: true,
+      stencil: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'default',
+      failIfMajorPerformanceCaveat: false,
+    };
+    const context = canvas.getContext('webgl2', attributes);
+    if (!context) {
+      failed = true;
+      return false;
+    }
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      context,
+      antialias: false,
+      alpha: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'default',
+    });
     renderer.setPixelRatio(1);
     renderer.setClearColor(0x000000, 0);
     const pmrem = new THREE.PMREMGenerator(renderer);
