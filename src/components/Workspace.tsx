@@ -31,7 +31,7 @@ type RendererDefaults = Omit<THREE.WebGLRendererParameters, 'canvas'> & {
  */
 function createRenderer(defaults: RendererDefaults): THREE.WebGLRenderer {
   const canvas = defaults.canvas as HTMLCanvasElement;
-  const attributes: WebGLContextAttributes = {
+  const primaryAttributes: WebGLContextAttributes = {
     alpha: true,
     antialias: !COMPAT,
     depth: true,
@@ -40,9 +40,26 @@ function createRenderer(defaults: RendererDefaults): THREE.WebGLRenderer {
     preserveDrawingBuffer: false,
     failIfMajorPerformanceCaveat: false,
   };
+  const compatAttributes: WebGLContextAttributes = {
+    ...primaryAttributes,
+    antialias: false,
+    powerPreference: 'default',
+  };
 
-  const context = canvas.getContext('webgl2', attributes);
-  if (!context) {
+  // Deux essais : les réglages normaux, puis les réglages modestes. Certains
+  // pilotes refusent l'antialias ou le mode haute performance mais acceptent
+  // un contexte plus simple ; inutile de renvoyer l'utilisateur au rechargement.
+  const attempts = COMPAT ? [compatAttributes] : [primaryAttributes, compatAttributes];
+  let context: WebGL2RenderingContext | null = null;
+  let used: WebGLContextAttributes | null = null;
+  for (const attributes of attempts) {
+    context = canvas.getContext('webgl2', attributes);
+    if (context) {
+      used = attributes;
+      break;
+    }
+  }
+  if (!context || !used) {
     throw new Error('WEBGL_UNAVAILABLE');
   }
 
@@ -51,8 +68,8 @@ function createRenderer(defaults: RendererDefaults): THREE.WebGLRenderer {
     canvas,
     context,
     alpha: true,
-    antialias: attributes.antialias,
-    powerPreference: attributes.powerPreference,
+    antialias: used.antialias,
+    powerPreference: used.powerPreference,
   });
 
   // Un contexte peut être perdu en cours de partie (GPU, veille, pilote).
